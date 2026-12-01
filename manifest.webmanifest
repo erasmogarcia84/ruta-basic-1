@@ -1,0 +1,14 @@
+{
+  "name": "Ruta Bàsic 1",
+  "short_name": "Ruta Bàsic 1",
+  "description": "Practica catalán (Bàsic 1 / A2) con una ruta de metro. Hecha por un alumno con sus apuntes y la ayuda de la IA.",
+  "lang": "es",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0b111b",
+  "theme_color": "#0b111b",
+  "icons": [
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png"}
+  ]
+}
