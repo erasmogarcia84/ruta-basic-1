@@ -33,6 +33,7 @@ Sitio estático, sin build ni dependencias:
 | `app.js` | Lógica, rutas y vistas |
 | `data.js` | Temas, ejercicios y textos orales |
 | `verbs.js` | Datos de los 31 verbos |
+| `rutina.js` | Datos de Hores y Rutina (verbos, estaciones del día, frecuencias) |
 
 Fuentes: Big Shoulders Display y Atkinson Hyperlegible (Google Fonts).
 
@@ -56,7 +57,7 @@ Si el dominio asignado no es `ruta-basic-1.vercel.app`, cambia las etiquetas `og
 
 ## Rutas
 
-`#mapa` · `#verbs` · `#oral` · `#examen` · `#errors` · `#pla` · `#t-<tema>`
+`#mapa` · `#hores` · `#rutina` · `#verbs` · `#oral` · `#examen` · `#errors` · `#pla` · `#t-<tema>`
 
 ## Privacidad
 

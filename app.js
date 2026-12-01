@@ -37,7 +37,9 @@ var I = {
   examen:'<path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/>',
   errors:'<circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5h.01"/>',
   verbs:'<path d="M4 7h9M4 12h9M4 17h6"/><path d="M16 8l3 3-3 3M13 11h6"/>',
-  pla:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>'
+  pla:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+  hores:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+  rutina:'<path d="M3 19h18M6.5 19a5.5 5.5 0 0111 0M12 5v3M4.9 9.9l1.8 1.8M19.1 9.9l-1.8 1.8"/>'
 };
 var MODES = [
   {k:'flash', n:'Targetes', d:'Memoriza y gira la tarjeta', ic:'<rect x="4" y="6" width="16" height="12" rx="2"/><path d="M8 3h8"/>'},
@@ -186,7 +188,7 @@ function checkType(ans, val){
 
 /* ---------- Estado de la interfaz ---------- */
 var view = 'mapa', topicId = null, S = null;
-var VIEWS = ['mapa', 'verbs', 'oral', 'examen', 'errors', 'pla'];
+var VIEWS = ['mapa', 'hores', 'rutina', 'verbs', 'oral', 'examen', 'errors', 'pla'];
 function route(){
   var h = (location.hash || '').slice(1) || 'mapa';
   S = null;
@@ -257,7 +259,8 @@ function leaveSplash(){ splash = false; route(); }
 /* ---------- Vistas ---------- */
 function tabs(){
   var cur = view === 'topic' ? 'mapa' : view, ne = errIds().length;
-  var items = [['mapa','Mapa'], ['verbs','Verbs'], ['oral','Oral'], ['examen','Examen'], ['errors','Errors'], ['pla','Pla']];
+  var items = [['mapa','Mapa'], ['hores','Hores'], ['rutina','Rutina'], ['verbs','Verbs'], ['oral','Oral'], ['examen','Examen'], ['errors','Errors']];
+  if (cur === 'pla') items.push(['pla','Pla']);
   return '<nav class="tabs" aria-label="Navegació">' + items.map(function(x){
     return '<button class="tab" data-act="nav" data-h="' + x[0] + '"' + (cur === x[0] ? ' aria-current="page"' : '') + '>' + svg(I[x[0]]) + '<span>' + x[1] + '</span>' + (x[0] === 'errors' && ne ? '<b class="count">' + ne + '</b>' : '') + '</button>';
   }).join('') + '</nav>';
@@ -268,12 +271,12 @@ function shell(inner){
     '</span><span class="brand-name">Ruta Bàsic 1</span></button></div></header><main class="wrap">' + inner + '</main>' + tabs();
 }
 function lineCard(t){
-  var lit = MODES.map(function(m){ return isLit(t.id, m.k); }), n = lit.filter(Boolean).length, hi = lit.lastIndexOf(true);
-  var w = hi < 0 ? 0 : hi / (MODES.length - 1) * 100;
+  var modes = t.modes || MODES, lit = modes.map(function(m){ return isLit(t.id, m.k); }), n = lit.filter(Boolean).length, hi = lit.lastIndexOf(true);
+  var w = hi < 0 ? 0 : hi / (modes.length - 1) * 100;
   return '<article class="line" style="--c:' + t.color + ';--fg:' + t.fg + '">' +
-    '<button class="line-head" data-act="topic" data-t="' + t.id + '"><span class="badge">' + t.n + '</span><span class="line-title"><b>' + esc(t.ca) + '</b><small>' + esc(t.es) + '</small></span><span class="line-pct">' + n + '/' + MODES.length + '</span></button>' +
-    '<div class="route"><div class="rail"><i style="width:' + w + '%"></i></div>' +
-    MODES.map(function(m, i){
+    '<button class="line-head" data-act="topic" data-t="' + t.id + '"><span class="badge">' + t.n + '</span><span class="line-title"><b>' + esc(t.ca) + '</b><small>' + esc(t.es) + '</small></span><span class="line-pct">' + n + '/' + modes.length + '</span></button>' +
+    '<div class="route" style="--n:' + modes.length + '"><div class="rail"><i style="width:' + w + '%"></i></div>' +
+    modes.map(function(m, i){
       return '<button class="stn' + (lit[i] ? ' lit' : '') + '" data-act="start" data-t="' + t.id + '" data-m="' + m.k + '" aria-label="' + m.n + (lit[i] ? ', completada' : '') + '"><span class="dot">' + svg(I.check, '') + '</span><span class="lab">' + m.n + '</span></button>';
     }).join('') + '</div></article>';
 }
@@ -285,6 +288,8 @@ function viewMapa(){
     '<div class="kpi"><b>' + errIds().length + '</b><span>errors per repassar</span></div>' +
     '<div class="kpi"><b>' + (best === null ? '—' : fmt1(best)) + '</b><span>millor simulacre /10</span></div></div>' +
     '<h2 class="sec">Les teves línies</h2><div class="lines">' + TOPICS.map(lineCard).join('') + '</div>' +
+    '<h2 class="sec">Per a la prova final</h2><p class="lead" style="margin-bottom:12px">La prova final és una rutina: hores, freqüència i verbs conjugats. Aquí tens les dues línies per preparar-la.</p><div class="lines">' + lineCard(PR.hores) + lineCard(PR.rutina) + '</div>' +
+    '<button class="btn ghost plan-btn" data-act="nav" data-h="pla">' + svg(I.pla) + 'Pla de 15 dies</button>' +
     '<p class="foot">Cada línea es un tema del curso y cada estación un tipo de ejercicio. Se ilumina al superar el 70 %. Hecha por un alumno de catalán a partir de sus apuntes y con ayuda de la IA: puede tener errores y no sustituye a tu libro ni a tu profesora. <button class="sp-link" data-act="rename">Canviar el nom</button></p>';
 }
 function viewTopic(){
@@ -439,6 +444,7 @@ function viewVerbs(){
 /* ---------- Sesiones ---------- */
 function scrollTop(){ window.scrollTo(0, 0); }
 function startMode(tid, mode){
+  if (PR[tid]) return startPrac(tid, mode);
   var t = T[tid];
   if (mode === 'flash') {
     var idx = sample(range(t.vocab.length), Math.min(14, t.vocab.length));
@@ -471,13 +477,13 @@ function submitType(){
   if (S.answered) return;
   var el = document.getElementById('ti'); var val = el ? el.value.trim() : '';
   if (!val) { if (el) el.focus(); return; }
-  S.typed = val; grade(cur(), cur().vb ? checkVerb(cur().answer, val) : checkType(cur().answer, val));
+  S.typed = val; grade(cur(), cur().chk ? cur().chk(val) : cur().vb ? checkVerb(cur().answer, val) : checkType(cur().answer, val));
 }
 function submitOrder(){
   if (S.answered) return;
   var q = cur(); if (S.ans.length !== q.tokens.length) return;
   var typed = S.ans.map(function(i){ return q.tokens[i]; }).join(' ');
-  grade(q, {s:norm(typed) === norm(q.answer) ? 1 : 0, typed:typed});
+  grade(q, {s:norm(typed) === norm(q.answer) || (q.alts || []).some(function(a){ return norm(typed) === norm(a); }) ? 1 : 0, typed:typed});
 }
 function nextQ(){
   if (!S.answered) return;
@@ -495,6 +501,7 @@ function finish(){
     DB.done[key] = Math.max(DB.done[key] || 0, S.mode === 'flash' ? 1 : res.ratio);
     res.lit = S.mode === 'flash' ? true : res.ratio >= PASS;
   }
+  if (S.kind === 'prac') { var pk = S.pid + ':' + S.mode; DB.done[pk] = Math.max(DB.done[pk] || 0, res.ratio); res.lit = res.ratio >= PASS; }
   if (S.kind === 'exam') {
     res.grade = res.sum / res.total * 10; DB.exam.runs++;
     DB.exam.best = DB.exam.best === null || DB.exam.best === undefined ? res.grade : Math.max(DB.exam.best, res.grade);
@@ -528,6 +535,7 @@ function flashAgain(){
 /* ---------- Vista de sesión ---------- */
 function accent(){
   if (S.kind === 'topic') return T[S.tid];
+  if (S.kind === 'prac') return PR[S.pid];
   if (S.kind === 'exam' || S.kind === 'errors') {
     var q = S.qs && !S.finished ? S.qs[S.i] : null;
     if (q && T[q.t]) return T[q.t];
@@ -551,7 +559,7 @@ function sessionView(){
   }
   return '<main class="sess" style="--c:' + a.color + ';--fg:' + a.fg + '">' + head + body + '</main>';
 }
-function tag(q){ if (q.vb) return '<div class="stag"><i></i>Verbs · ' + esc(q.vb) + '</div>'; var t = T[q.t]; return '<div class="stag"><i></i>Línia ' + t.n + ' · ' + esc(t.ca) + '</div>'; }
+function tag(q){ if (q.tg) return '<div class="stag"><i></i>' + esc(q.tg) + '</div>'; if (q.vb) return '<div class="stag"><i></i>Verbs · ' + esc(q.vb) + '</div>'; var t = T[q.t]; return '<div class="stag"><i></i>Línia ' + t.n + ' · ' + esc(t.ca) + '</div>'; }
 function flashView(){
   var t = T[S.tid], i = S.queue[0], v = t.vocab[i], es = S.dir === 'es';
   var front = es ? v[1] : v[0], back = es ? v[0] : v[1];
@@ -576,7 +584,7 @@ function pairsView(){
 }
 function questionView(){
   var q = cur(), ans = S.answered, h = '';
-  h += tag(q) + '<p class="q-sub">' + esc(q.sub) + '</p>';
+  h += tag(q) + '<p class="q-sub">' + esc(q.sub) + '</p>' + (q.vis ? '<div class="qvis">' + q.vis + '</div>' : '');
   if (q.type === 'mc') {
     var p = esc(q.prompt);
     if (q.cloze) p = p.replace('___', ans ? '<mark class="fill">' + esc(q.answer) + '</mark>' : '<span class="blank"></span>');
@@ -608,6 +616,7 @@ function questionView(){
     var msg = '';
     if (r.s < 1) msg += '<p>Respuesta: <span class="ans">' + esc(q.answer) + '</span></p>';
     if (r.why === 'acc') msg += '<p>Casi. Revisa los acentos, la «l·l» o la ortografía.</p>';
+    if (r.why === 'part') msg += '<p>Falta el momento del día: del matí, del migdia, de la tarda, del vespre, de la nit o de la matinada.</p>';
     if (r.why === 'art') msg += '<p>Falta el artículo (el, la, l\'…): indica el género.</p>';
     if (q.note && q.type === 'mc') msg += '<p>' + esc(q.note) + '</p>';
     else if (q.note && r.s < 1) msg += '<p>' + esc(q.note) + '</p>';
@@ -630,6 +639,7 @@ function mistakesHTML(){
   return '<section class="review"><h2>Per repassar</h2>' + bad.map(function(r){ return '<div class="rv"><b>' + esc(r.q.review) + '</b>' + (r.q.note && r.q.type === 'mc' && r.q.cloze ? '<span>' + esc(r.q.note) + '</span>' : '') + '</div>'; }).join('') + '</section>';
 }
 function resultView(){
+  if (S.kind === 'prac') return pracResult();
   var R = S.result, t = S.tid ? T[S.tid] : null;
   if (S.kind === 'exam') {
     var g = R.grade, v = g >= 9 ? 'Excel·lent' : g >= 7 ? 'Notable' : g >= 5 ? 'Aprovat' : 'Cal repassar';
@@ -660,6 +670,365 @@ function resultView(){
     '<button class="btn ghost" data-act="nav" data-h="t-' + t.id + '">Tornar a la línia</button></div></div>' + mistakesHTML();
 }
 
+/* ---------- Hores y Rutina ---------- */
+var RUTD = window.RUT, RV = {}, FQ = {}, FQN = {};
+RUTD.verbs = RUTD.verbs.map(function(a){ var o = {id:a[0], ca:a[1], es:a[2], f:a[3], refl:!!a[4]}; RV[o.id] = o; return o; });
+RUTD.freq.forEach(function(f, i){ FQ[f[0]] = {k:f[0], ca:f[1], es:f[2], p:f[3], dots:6 - i}; });
+var NUMW = ['', 'una', 'dues', 'tres', 'quatre', 'cinc', 'sis', 'set', 'vuit', 'nou', 'deu', 'onze', 'dotze'];
+var MINW = {5:'cinc', 10:'deu', 20:'vint', 25:'vint-i-cinc'};
+var NUMS = 'una|dues|tres|quatre|cinc|sis|set|vuit|nou|deu|onze|dotze';
+var PARTS = [
+  {k:'matinada', n:'Matinada', de:'de la matinada', a:0, b:6, ic:'🌌', c:'#5b5bf0', sky:['#080c26', '#27377a'], fg:'#ffffff'},
+  {k:'mati', n:'Matí', de:'del matí', a:6, b:12, ic:'🌅', c:'#f5a524', sky:['#ff9a8b', '#ffd67a'], fg:'#2a1300'},
+  {k:'migdia', n:'Migdia', de:'del migdia', a:12, b:15, ic:'☀️', c:'#f0780a', sky:['#47b8f0', '#fff0a8'], fg:'#082235'},
+  {k:'tarda', n:'Tarda', de:'de la tarda', a:15, b:20, ic:'🌤️', c:'#e5484d', sky:['#ff8f5e', '#ffc46b'], fg:'#2a0e04'},
+  {k:'vespre', n:'Vespre', de:'del vespre', a:20, b:22, ic:'🌆', c:'#a14ee8', sky:['#6a2f98', '#ee6a80'], fg:'#ffffff'},
+  {k:'nit', n:'Nit', de:'de la nit', a:22, b:24, ic:'🌙', c:'#3b5bdb', sky:['#070b22', '#33266b'], fg:'#ffffff'}
+];
+var PCOL = {}; PARTS.forEach(function(p){ PCOL[p.k] = p; });
+function pad(n){ return (n < 10 ? '0' : '') + n; }
+function cap(s){ return s.charAt(0).toUpperCase() + s.slice(1); }
+function h12(h){ return h % 12 === 0 ? 12 : h % 12; }
+function hArt(n){ return n === 1 ? 'la una' : 'les ' + NUMW[n]; }
+function hDe(n){ return (n === 1 || n === 11) ? 'd\'' + NUMW[n] : 'de ' + NUMW[n]; }
+function horaCore(h, m){
+  var hr = h12(h), nx = hr % 12 + 1;
+  if (m === 0) return hArt(hr);
+  if (MINW[m]) return hArt(hr) + ' i ' + MINW[m];
+  if (m === 15) return 'un quart ' + hDe(nx);
+  if (m === 30) return 'dos quarts ' + hDe(nx);
+  if (m === 45) return 'tres quarts ' + hDe(nx);
+  return hArt(nx) + ' menys ' + MINW[60 - m];
+}
+function horaVerb(core){ return /^(la una|un quart)/.test(core) ? 'És' : 'Són'; }
+function horaPart(h, m){
+  var t = h * 60 + m; if (t === 0) return PARTS[5];
+  for (var i = 0; i < PARTS.length; i++) if (t < PARTS[i].b * 60) return PARTS[i];
+  return PARTS[5];
+}
+function horaFull(h, m, wp){ var c = horaCore(h, m); return horaVerb(c) + ' ' + c + (wp ? ' ' + horaPart(h, m).de : ''); }
+function horaA(h, m, wp){ return 'a ' + horaCore(h, m) + (wp ? ' ' + horaPart(h, m).de : ''); }
+function horaAlts(h, m, wp){
+  var cores = [horaCore(h, m)], hr = h12(h), nx = hr % 12 + 1, out = [], pp = horaPart(h, m).de;
+  if (m === 15) cores.push(hArt(hr) + ' i quart');
+  if (m === 45) cores.push(hArt(nx) + ' menys quart');
+  if (m === 0) cores.push(hArt(hr) + ' en punt');
+  cores.forEach(function(c){ var b = horaVerb(c) + ' ' + c; out.push(wp ? b + ' ' + pp : b); out.push(wp ? c + ' ' + pp : c); });
+  return out;
+}
+function horaNote(m){
+  if (m === 0) return 'En punt: la hora exacta. «Són les tres» o «Són les tres en punt».';
+  if (m === 15 || m === 30 || m === 45) return 'Los «quarts» miran hacia la hora siguiente: 3:15 = un quart de quatre, 3:30 = dos quarts de quatre, 3:45 = tres quarts de quatre.';
+  if (m > 30) return 'Pasada la mitad se dice la hora siguiente «menys» los minutos que faltan: 3:50 = les quatre menys deu.';
+  return 'Hasta la mitad: la hora + «i» + los minutos: 3:10 = les tres i deu.';
+}
+function clockSVG(h, m, cls){
+  var ma = m * 6, ha = (h % 12) * 30 + m * 0.5, nums = '', ticks = '', i, a;
+  for (i = 1; i <= 12; i++) { a = i * 30 * Math.PI / 180; nums += '<text x="' + (100 + 71 * Math.sin(a)).toFixed(1) + '" y="' + (100 - 71 * Math.cos(a) + 6).toFixed(1) + '" text-anchor="middle" class="cn">' + i + '</text>'; }
+  for (i = 0; i < 60; i++) { a = i * 6 * Math.PI / 180; var big = i % 5 === 0, r1 = big ? 87 : 91;
+    ticks += '<line class="' + (big ? 'tk big' : 'tk') + '" x1="' + (100 + r1 * Math.sin(a)).toFixed(1) + '" y1="' + (100 - r1 * Math.cos(a)).toFixed(1) + '" x2="' + (100 + 96 * Math.sin(a)).toFixed(1) + '" y2="' + (100 - 96 * Math.cos(a)).toFixed(1) + '"/>'; }
+  return '<svg class="clk ' + (cls || '') + '" viewBox="0 0 200 200" role="img" aria-label="Rellotge: ' + pad(h12(h)) + ':' + pad(m) + '"><circle class="cf" cx="100" cy="100" r="98"/>' + ticks + nums +
+    '<line class="ch" x1="100" y1="104" x2="100" y2="56" transform="rotate(' + ha + ' 100 100)"/><line class="cm" x1="100" y1="108" x2="100" y2="24" transform="rotate(' + ma + ' 100 100)"/><circle class="cc" cx="100" cy="100" r="5.5"/></svg>';
+}
+
+/* --- ejercicios de Hores --- */
+function pick1(a){ return a[Math.floor(Math.random() * a.length)]; }
+var MIN_EASY = [0, 15, 30, 45], MIN_ALL = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55];
+function hqWrongs(h, m, wp){
+  var good = horaAlts(h, m, wp).map(norm), out = [], seen = {};
+  var cands = [[h + 1, m], [h - 1, m], [h, (m + 30) % 60], [h + 1, (m + 15) % 60], [h, (m + 15) % 60], [h, (m + 45) % 60], [h + 2, m], [h - 2, (m + 30) % 60]];
+  shuffle(cands).forEach(function(c){
+    var hh = (c[0] + 24) % 24, t = horaFull(hh, c[1], wp), n = norm(t);
+    if (good.indexOf(n) < 0 && !seen[n] && out.length < 3) { seen[n] = 1; out.push(t); }
+  });
+  return out;
+}
+function hqRead(h, m){
+  var ans = horaFull(h, m, false);
+  return {id:'hz:r:' + h + ':' + m, t:'hz', tg:'Hores · Llegeix el rellotge', type:'mc', prompt:'Quina hora és?', sub:'Mira el reloj y elige la frase correcta', vis:clockSVG(h, m, 'q'),
+    options:shuffle([ans].concat(hqWrongs(h, m, false))), answer:ans, note:horaNote(m), review:pad(h12(h)) + ':' + pad(m) + ' → ' + ans, say:ans};
+}
+function hqWrite(h, m){
+  var ans = horaFull(h, m, true);
+  return {id:'hz:w:' + h + ':' + m, t:'hz', tg:'Hores · Escriu l\'hora', type:'type', prompt:pad(h) + ':' + pad(m), sub:'Escribe la hora en catalán, con el momento del día', vis:clockSVG(h, m, 'q'),
+    answer:ans, alts:horaAlts(h, m, true), altsNP:horaAlts(h, m, false), chk:function(v){ return checkHora(this, v); }, note:horaNote(m), review:pad(h) + ':' + pad(m) + ' → ' + ans, say:ans};
+}
+function checkHora(q, val){
+  var best = {s:0};
+  q.alts.forEach(function(a){ var r = checkType(a, val); if (r.s > best.s) best = r; });
+  if (best.s === 0) for (var i = 0; i < q.altsNP.length; i++) if (checkType(q.altsNP[i], val).s > 0) return {s:0.5, why:'part'};
+  return best;
+}
+var PART_H = {matinada:[1, 2, 3, 4, 5], mati:[7, 8, 9, 10], migdia:[12, 13, 14], tarda:[16, 17, 18], vespre:[20, 21], nit:[22, 23]};
+function hqPart(){
+  var pt = pick1(PARTS), h = pick1(PART_H[pt.k]), m = pick1(MIN_ALL);
+  if (Math.random() < 0.5) {
+    var others = PARTS.filter(function(x){ return x.k !== pt.k; });
+    return {id:'hz:p:' + h + ':' + m, t:'hz', tg:'Hores · Moment del dia', type:'mc', cloze:true, prompt:horaFull(h, m, false) + ' ___ (' + pad(h) + ':' + pad(m) + ')', sub:'Elige el momento del día',
+      options:shuffle([pt.de].concat(sample(others, 3).map(function(x){ return x.de; }))), answer:pt.de, note:pt.n + ': de ' + pt.a + ' a ' + pt.b + ' h, más o menos.', review:horaFull(h, m, true) + ' (' + pad(h) + ':' + pad(m) + ')', say:horaFull(h, m, true)};
+  }
+  var d = pad(h) + ':' + pad(m), w = {}; w[d] = 1;
+  var wr = [pad((h + 12) % 24) + ':' + pad(m), pad(h) + ':' + pad((m + 30) % 60), pad((h + 1) % 24) + ':' + pad(m), pad((h + 11) % 24) + ':' + pad(m)].filter(function(x){ if (w[x]) return false; w[x] = 1; return true; });
+  return {id:'hz:p:' + h + ':' + m + ':b', t:'hz', tg:'Hores · Moment del dia', type:'mc', prompt:horaFull(h, m, true), sub:'¿Qué hora es en formato 24 h?',
+    options:shuffle([d].concat(wr.slice(0, 3))), answer:d, note:horaFull(h, m, true) + ' = ' + d + '. ' + pt.n + ': de ' + pt.a + ' a ' + pt.b + ' h.', review:horaFull(h, m, true) + ' = ' + d, say:horaFull(h, m, true)};
+}
+function hqCloze(i){
+  var c = RUTD.hcloze[i];
+  return {id:'hz:c:' + i, t:'hz', tg:'Hores · Completa', type:'mc', cloze:true, prompt:c[0], sub:'Completa la frase', options:shuffle([c[1]].concat(c[2])), answer:c[1], note:c[3], review:c[0].replace('___', c[1]), say:c[0].replace('___', c[1])};
+}
+function buildHores(mode){
+  var qs = [], used = {}, n, i;
+  if (mode === 'read' || mode === 'write') {
+    n = mode === 'read' ? 10 : 8;
+    for (i = 0; i < n; i++) { var tm, tries = 0; do { var hh = Math.floor(Math.random() * 24); tm = [mode === 'read' ? (hh % 12 || 12) : hh, pick1(i < 4 ? MIN_EASY : MIN_ALL)]; tries++; } while (used[tm.join(':')] && tries < 40); used[tm.join(':')] = 1; qs.push(mode === 'read' ? hqRead(tm[0], tm[1]) : hqWrite(tm[0], tm[1])); }
+  } else if (mode === 'part') {
+    for (i = 0; i < 10; i++) { var q = hqPart(); if (used[q.id]) { i--; continue; } used[q.id] = 1; qs.push(q); }
+  } else qs = sample(range(RUTD.hcloze.length), 10).map(hqCloze);
+  return qs;
+}
+
+/* --- frases de la rutina --- */
+function stParts(st, p, conn){
+  var v = RV[st.v], f = v.f[p], parts = [];
+  if (conn) parts.push({k:'cn', t:conn + ','});
+  if (st.fq === 'mai') parts.push({k:'fq', t:conn ? 'no' : 'No'}, {k:'v', t:f}, {k:'fq', t:'mai'});
+  else parts.push({k:'fq', t:st.fq}, {k:'v', t:f});
+  if (st.c) parts.push({k:'c', t:st.c});
+  if (st.t && st.fq !== 'mai') parts.push({k:'t', t:horaA(st.t[0], st.t[1], true)});
+  parts[0] = {k:parts[0].k, t:cap(parts[0].t)};
+  return parts;
+}
+function partsText(parts){ return parts.map(function(x){ return x.t; }).join(' ') + '.'; }
+function partsHTML(parts){ return parts.map(function(x){ return '<span class="w-' + x.k + '">' + esc(x.t) + '</span>'; }).join(' ') + '.'; }
+function stAlt(st){
+  if (st.fq === 'mai') return null;
+  var v = RV[st.v].f[0], parts = [cap(v), st.fq]; if (st.c) parts.push(st.c); if (st.t) parts.push(horaA(st.t[0], st.t[1], true));
+  return parts.join(' ') + '.';
+}
+function tokOrderQ(ca, es, alt, id){
+  var toks = ca.split(' '), sh, tries = 0;
+  do { sh = shuffle(range(toks.length)); tries++; } while (tries < 8 && sh.every(function(x, j){ return x === j; }));
+  return {id:id, t:'rt', tg:'Rutina · Ordena', type:'order', prompt:es, sub:'Ordena las palabras para formar la frase', tokens:sh.map(function(x){ return toks[x]; }), answer:ca, alts:alt ? [alt] : [], note:'', review:es + ' → ' + ca, say:ca};
+}
+function rqConj(v, p){
+  return {id:'rt:c:' + v.id + ':' + p, t:'rt', tg:'Rutina · Conjuga', type:'type', prompt:PRON[p][0] + ' · ' + v.ca, sub:'Presente de «' + v.es + '» con ' + PRON[p][1] + (v.refl ? ' (con su pronombre)' : ''),
+    answer:v.f[p], chk:function(x){ return checkVerb(v.f[p], x); }, note:v.refl ? 'Verbo reflexivo: el pronombre va delante (em, et, es, ens, us, es).' : '', review:PRON[p][0] + ' ' + v.f[p] + ' (' + v.ca + ')', say:v.f[p]};
+}
+function rqFq(i){
+  var c = RUTD.fq[i], cloze = !!c[5];
+  return {id:'rt:f:' + i, t:'rt', tg:'Rutina · Freqüència', type:'mc', cloze:cloze, prompt:c[0], sub:c[1], options:shuffle([c[2]].concat(c[3])), answer:c[2], note:c[4], review:(cloze ? c[0].replace('___', c[2]) : c[0] + ' → ' + c[2]), say:cloze ? c[0].replace('___', c[2]) : (c[1] === '¿Qué significa?' ? c[0] : c[2])};
+}
+function buildRutina(mode){
+  var qs = [], i, used = {};
+  if (mode === 'conj') {
+    var vs = RUTD.verbs;
+    while (qs.length < 10) { var v = pick1(vs), p = Math.floor(Math.random() * 6); if (used[v.id + p]) continue; used[v.id + p] = 1; qs.push(rqConj(v, p)); }
+  } else if (mode === 'order') {
+    var pool = [];
+    RUTD.stations.forEach(function(st, k){ if (st.fq === 'mai') return; var ca = partsText(stParts(st, 0)); if (ca.split(' ').length <= 11) pool.push(tokOrderQ(ca, st.es, stAlt(st), 'rt:o:s' + k)); });
+    RUTD.sents.forEach(function(s, k){ pool.push(tokOrderQ(s[0], s[1], null, 'rt:o:e' + k)); });
+    qs = sample(pool, 8);
+  } else qs = sample(range(RUTD.fq.length), 10).map(rqFq);
+  return qs;
+}
+
+/* --- prácticas (líneas especiales del mapa) --- */
+var PR = {
+  hores:{id:'hores', n:'H', ca:'Les hores', es:'Decir la hora', sub:'quarts, menys i moments del dia', color:'#06b6d4', fg:'#012026', modes:[
+    {k:'read', n:'Llegeix', d:'Mira el reloj y elige la frase', ic:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>'},
+    {k:'write', n:'Escriu', d:'Escribe la hora con su momento del día', ic:'<rect x="3" y="7" width="18" height="11" rx="2"/><path d="M7 11h.01M11 11h.01M15 11h.01M8 15h8"/>'},
+    {k:'part', n:'Moment', d:'Matí, tarda, nit… y formato 24 h', ic:'<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"/>'},
+    {k:'cloze', n:'Completa', d:'Rellena el hueco: a, de, d\', menys…', ic:'<path d="M4 18h16"/><path d="M7 12h3M13 12h4"/>'}]},
+  rutina:{id:'rutina', n:'R', ca:'La rutina', es:'Describir tu día', sub:'hores, freqüència i verbs', color:'#f43f5e', fg:'#ffffff', modes:[
+    {k:'conj', n:'Conjuga', d:'Escribe la forma, con su pronombre', ic:'<path d="M4 7h9M4 12h9M4 17h6"/><path d="M16 8l3 3-3 3M13 11h6"/>'},
+    {k:'order', n:'Ordena', d:'Construye la frase de tu día', ic:'<path d="M5 8h11l-3-3"/><path d="M19 16H8l3 3"/>'},
+    {k:'freq', n:'Freqüència', d:'sempre, a vegades, mai…', ic:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'},
+    {k:'taller', n:'Taller', d:'Escribe tu rutina y pasa la rúbrica', ic:'<path d="M4 20l4-1 10-10-3-3L5 16z"/><path d="M13 7l3 3"/>'}]}
+};
+function startPrac(pid, mode){
+  if (mode === 'taller') { go('rutina'); setTimeout(function(){ var el = document.getElementById('taller'); if (el) window.scrollTo(0, Math.max(0, el.getBoundingClientRect().top + window.pageYOffset - 70)); }, 60); return; }
+  var qs = pid === 'hores' ? buildHores(mode) : buildRutina(mode);
+  S = {kind:'prac', pid:pid, mode:mode, qs:qs, i:0, results:[], answered:false, sel:null, typed:'', ans:[]};
+  render(); scrollTop();
+}
+function pracResult(){
+  var R = S.result, P = PR[S.pid], pm = P.modes.filter(function(x){ return x.k === S.mode; })[0], lit = R.ratio >= PASS, nextM = null, mi = P.modes.indexOf(pm), j;
+  for (j = 1; j < P.modes.length; j++) { var c = P.modes[(mi + j) % P.modes.length]; if (!isLit(P.id, c.k)) { nextM = c; break; } }
+  var main = lit && nextM ? '<button class="btn amber" data-act="start" data-t="' + P.id + '" data-m="' + nextM.k + '">Següent: ' + esc(nextM.n) + '</button>' : '<button class="btn amber" data-act="start" data-t="' + P.id + '" data-m="' + S.mode + '">Tornar a provar</button>';
+  return '<div class="res"><p class="eyebrow">' + esc(P.ca) + ' · ' + esc(pm.n) + '</p><h1>' + (lit ? 'Estació il·luminada' : 'Gairebé arribes') + '</h1><div class="score">' + fmt(R.sum) + '<small> / ' + R.total + '</small></div>' +
+    '<p class="verdict">' + (lit ? 'Has superado el 70 %.' : 'Necesitas un 70 % para iluminar la estación. Prueba otra vez.') + '</p><div class="acts">' + main +
+    '<button class="btn ghost" data-act="nav" data-h="' + P.id + '">Tornar a ' + (P.id === 'hores' ? 'Hores' : 'Rutina') + '</button></div></div>' + mistakesHTML();
+}
+function pracModes(pid){
+  var P = PR[pid];
+  return '<div class="modes" style="--c:' + P.color + ';--fg:' + P.fg + '">' + P.modes.filter(function(m){ return m.k !== 'taller'; }).map(function(m){
+    var lit = isLit(P.id, m.k), b = DB.done[P.id + ':' + m.k];
+    return '<button class="mode' + (lit ? ' lit' : '') + '" data-act="start" data-t="' + P.id + '" data-m="' + m.k + '"><span class="tick">' + svg(I.check, '') + '</span>' + svg(m.ic) + '<b>' + m.n + '</b><small>' + m.d + (b ? ' · mejor ' + Math.round(b * 100) + ' %' : '') + '</small></button>';
+  }).join('') + '</div>';
+}
+
+/* --- vista Hores --- */
+var HZ = {t:(function(){ var d = new Date(); return (Math.round((d.getHours() * 60 + d.getMinutes()) / 5) * 5) % 1440; })()};
+var QA = [
+  ['Quina hora és?', 'Són les tres i deu.', '¿Qué hora es?'],
+  ['Tens hora? / Em pots dir l\'hora?', 'Sí, són dos quarts de nou.', '¿Tienes hora? / ¿Me dices la hora?'],
+  ['A quina hora et lleves?', 'Em llevo a les set del matí.', '¿A qué hora te levantas?'],
+  ['Cap a quina hora dines?', 'Dino cap a les dues del migdia.', '«Cap a» = hacia / sobre las…'],
+  ['Fins a quina hora treballes?', 'Treballo fins a les sis de la tarda.', '«Fins a» = hasta'],
+  ['De quina hora a quina hora treballes?', 'De les nou del matí a les sis de la tarda.', 'de … a … = de … a …'],
+  ['A quina hora comença la classe?', 'A tres quarts de sis de la tarda.', '17:45'],
+  ['Amb quina freqüència dorms menys de cinc hores?', 'Gairebé mai.', '¿Con qué frecuencia duermes menos de cinco horas?']
+];
+function hzTop(){
+  var h = Math.floor(HZ.t / 60), m = HZ.t % 60, pt = horaPart(h, m), ph = horaFull(h, m, true);
+  return '<div class="sky-clock">' + clockSVG(h, m) + '</div><div class="sky-txt"><p class="sky-part"><span aria-hidden="true">' + pt.ic + '</span>' + pt.n + '</p><p class="sky-dig">' + pad(h) + ':' + pad(m) + '</p>' +
+    '<p class="sky-ca">' + esc(ph) + '</p>' + (CA ? '<button class="spk sky-spk" type="button" data-act="say" data-s="' + esc(ph) + '" aria-label="Escuchar">' + svg(I.speaker) + '</button>' : '') + '</div>';
+}
+function hzMap(){
+  var h = Math.floor(HZ.t / 60), m = HZ.t % 60, hr = h12(h), nx = hr % 12 + 1;
+  return '<p class="hm-leg"><span><i class="a"></i>habla de ' + hArt(hr) + '</span><span><i class="b"></i>mira hacia ' + hArt(nx) + '</span></p><ol class="hmap">' + range(12).map(function(i){
+    var mm = i * 5, next = mm === 15 || mm === 30 || mm >= 35;
+    return '<li><button class="hm-row' + (next ? ' nx' : '') + (mm === m ? ' on' : '') + '" data-act="hz-set" data-t="' + (h * 60 + mm) + '"><i class="hm-dot"></i><b>' + pad(h) + ':' + pad(mm) + '</b><span>' + esc(cap(horaCore(h, mm))) + '</span></button></li>';
+  }).join('') + '</ol>';
+}
+function hzUpdate(){
+  var sky = document.getElementById('hz-sky'); if (!sky) return;
+  var h = Math.floor(HZ.t / 60), m = HZ.t % 60, pt = horaPart(h, m);
+  sky.style.setProperty('--sk1', pt.sky[0]); sky.style.setProperty('--sk2', pt.sky[1]); sky.style.setProperty('--skf', pt.fg);
+  document.getElementById('hz-top').innerHTML = hzTop();
+  document.getElementById('hz-map').innerHTML = hzMap();
+  var cards = document.querySelectorAll('.pcard'); for (var i = 0; i < cards.length; i++) cards[i].classList.toggle('on', cards[i].dataset.k === pt.k);
+  var sl = document.getElementById('hz'); if (sl) { if (+sl.value !== HZ.t) sl.value = HZ.t; sl.setAttribute('aria-valuetext', horaFull(h, m, true)); }
+}
+function viewHores(){
+  var h = Math.floor(HZ.t / 60), m = HZ.t % 60, pt = horaPart(h, m), acc = 0;
+  var grad = 'linear-gradient(90deg,' + PARTS.map(function(p){ var a = p.a / 24 * 100, b = p.b / 24 * 100; return p.c + ' ' + a.toFixed(2) + '%,' + p.c + ' ' + b.toFixed(2) + '%'; }).join(',') + ')';
+  var sky = '<section class="sky" id="hz-sky" style="--sk1:' + pt.sky[0] + ';--sk2:' + pt.sky[1] + ';--skf:' + pt.fg + '" aria-label="Rellotge interactiu">' +
+    '<div class="sky-in" id="hz-top">' + hzTop() + '</div>' +
+    '<div class="sky-ctl"><input class="tsl" id="hz" type="range" min="0" max="1435" step="5" value="' + HZ.t + '" style="--dl:' + grad + '" aria-label="Moure l\'hora" aria-valuetext="' + esc(horaFull(h, m, true)) + '">' +
+    '<div class="dl" aria-hidden="true">' + PARTS.map(function(p){ return '<span style="flex:' + (p.b - p.a) + '">' + p.ic + '</span>'; }).join('') + '</div>' +
+    '<div class="sky-btns"><button type="button" data-act="hz-step" data-d="-60">−1 h</button><button type="button" data-act="hz-step" data-d="-5">−5 min</button><button type="button" data-act="hz-now">Ara</button><button type="button" data-act="hz-step" data-d="5">+5 min</button><button type="button" data-act="hz-step" data-d="60">+1 h</button></div></div></section>';
+  var parts = '<div class="parts">' + PARTS.map(function(p){
+    var ex = p.k === 'matinada' ? 3 : p.k === 'mati' ? 9 : p.k === 'migdia' ? 13 : p.k === 'tarda' ? 17 : p.k === 'vespre' ? 21 : 23;
+    return '<button class="pcard' + (p.k === pt.k ? ' on' : '') + '" style="--pc:' + p.c + '" data-act="hz-set" data-t="' + (ex * 60) + '" data-k="' + p.k + '" data-up="1"><span class="pi" aria-hidden="true">' + p.ic + '</span><b>' + p.n + '</b><small>' + p.a + ' – ' + p.b + ' h</small><em>«' + esc(horaFull(ex, 0, true).replace(/^Són /, '').replace(/^És /, '')) + '»</em></button>';
+  }).join('') + '</div>';
+  var qa = '<div class="qa">' + QA.map(function(x){
+    return '<div class="qa-r"><p class="qa-q">' + esc(x[0]) + '</p><p class="qa-a">' + esc(x[1]) + spk(x[1]) + '</p><small>' + esc(x[2]) + '</small></div>';
+  }).join('') + '</div>';
+  var rules = '<div class="rules"><div class="card rule"><b>És la una · Són les dues</b><p>Una sola hora va en singular («<i>És la una</i>»); de les dues en endavant, plural («<i>Són les dues</i>»). Un quart també és singular: «<i>És un quart de tres</i>».</p></div>' +
+    '<div class="card rule"><b>Els quarts miren endavant</b><p>En catalán el cuarto se cuenta hacia la hora que viene: 3:15 = <i>un quart de quatre</i>; 3:30 = <i>dos quarts de quatre</i>; 3:45 = <i>tres quarts de quatre</i>. Delante de «una» y «onze»: <i>d\'una, d\'onze</i>.</p></div>' +
+    '<div class="card rule"><b>I… menys…</b><p>Hasta la mitad se suma: <i>les tres i cinc</i>. Pasada la mitad se resta a la hora siguiente: <i>les quatre menys cinc</i>. «<i>En punt</i>» = en punto.</p></div>' +
+    '<div class="card rule"><b>A quina hora?</b><p>«<i>A les set</i>», «<i>a la una</i>», «<i>a tres quarts de nou</i>». Aproximado: «<i>cap a les set</i>». Hasta: «<i>fins a les sis</i>». Migdia = las 12 · mitjanit = las 24 h.</p></div></div>';
+  return '<div class="pagehead"><h1>Hores</h1></div><p class="lead">Mueve el cursor y mira cómo suena cada hora en catalán. Empieza con la hora real, la de ahora mismo.</p>' + sky +
+    '<h2 class="sec">El mapa de l\'hora</h2><p class="lead">Una hora entera como una línia de metro: toca una estación y el reloj salta ahí.</p><div id="hz-map">' + hzMap() + '</div>' +
+    '<h2 class="sec">Les regles, en curt</h2>' + rules +
+    '<h2 class="sec">Els moments del dia</h2><p class="lead">Después de la hora se añade el momento del día. Los límites son orientativos: toca uno para verlo en el reloj.</p>' + parts +
+    '<h2 class="sec">Preguntes i respostes</h2>' + qa +
+    '<h2 class="sec">Practica</h2>' + pracModes('hores');
+}
+
+/* --- vista Rutina --- */
+var RT = {p:0, conn:false, open:null, fq:'sempre', pr:0};
+var CONNS = ['Primer', 'Després', 'Més tard', 'A continuació', 'Després', 'Més tard', 'A continuació', 'Després'];
+function connFor(i, n){ return i === 0 ? 'Primer' : i === n - 1 ? 'Finalment' : CONNS[(i - 1) % CONNS.length]; }
+function fqDots(k){ var d = FQ[k].dots, s = ''; for (var i = 0; i < 6; i++) s += '<i' + (i < d ? ' class="on"' : '') + '></i>'; return '<span class="fqd" title="' + esc(FQ[k].ca + ' · ' + FQ[k].es) + '">' + s + '</span>'; }
+function dayText(){
+  var sts = RUTD.stations; return sts.map(function(st, i){ return partsText(stParts(st, RT.p, RT.conn ? connFor(i, sts.length) : null)); }).join(' ');
+}
+function stationRow(st, i){
+  var sts = RUTD.stations, v = RV[st.v], parts = stParts(st, RT.p, RT.conn ? connFor(i, sts.length) : null), open = RT.open === i;
+  var pt = st.t ? horaPart(st.t[0], st.t[1]) : null, sent = partsText(parts);
+  var timeCol = st.t ? '<b>' + pad(st.t[0]) + ':' + pad(st.t[1]) + '</b><small>' + pt.n + '</small>' : '<b>—</b><small>mai</small>';
+  var more = '';
+  if (open) {
+    more = '<div class="st-more"><p class="st-inf"><b>' + esc(v.ca) + '</b> · ' + esc(v.es) + '</p>' + (RT.p === 0 ? '<p class="st-es">' + esc(st.es) + '</p>' : '') +
+      '<div class="st-forms">' + PRON.map(function(pr, k){ return '<span class="' + (k === RT.p ? 'on' : '') + '"><small>' + pr[0] + '</small>' + esc(v.f[k]) + '</span>'; }).join('') + '</div>' +
+      '<div class="fb-row">' + spk(sent) + '<span class="st-t">' + (st.t ? esc(horaFull(st.t[0], st.t[1], true)) + '.' : 'Con «mai»: no + verbo + mai.') + '</span></div></div>';
+  }
+  return '<li class="st-row' + (st.t ? '' : ' never') + (open ? ' open' : '') + '" style="--pc:' + (pt ? pt.c : '#8b95a8') + '"><button class="st-btn" data-act="rst" data-i="' + i + '" aria-expanded="' + open + '">' +
+    '<span class="st-time">' + timeCol + '</span><span class="st-dot" aria-hidden="true">' + st.ic + '</span><span class="st-text">' + partsHTML(parts) + '</span>' + fqDots(st.fq) + '</button>' + more + '</li>';
+}
+function rubric(txt){
+  var t = ' ' + norm(txt) + ' ', words = norm(txt) ? norm(txt).split(' ').length : 0;
+  function has(list){ var seen = 0; list.forEach(function(w){ if (t.indexOf(' ' + w + ' ') >= 0) seen++; }); return seen; }
+  function cnt(re){ return (t.match(re) || []).length; }
+  var nTimes = cnt(new RegExp(' (?:les|la) (?:' + NUMS + ')(?= )', 'g')) + cnt(new RegExp(' (?:un|dos|tres) quarts? d(?:e |\')(?:' + NUMS + ')(?= )', 'g')) + cnt(/ a les \d+(?= )/g);
+  var nParts = 0; PARTS.forEach(function(p){ var re = new RegExp(' ' + p.de + ' ', 'g'); nParts += cnt(re); });
+  var nFq = has(['sempre', 'normalment', 'sovint', 'a vegades', 'de tant en tant', 'gairebé mai', 'mai', 'estranyament', 'rarament', 'poques vegades', 'cada dia', 'cada matí', 'cada tarda', 'cada nit', 'cada setmana', 'els caps de setmana', 'tots els dies']);
+  var nCn = has(['primer', 'després', 'més tard', 'a continuació', 'finalment', 'abans de', 'després de', 'al final', 'per acabar']);
+  var found = [], refl = 0, seenV = {};
+  ALLF.forEach(function(x){ if (t.indexOf(' ' + x.f + ' ') >= 0 && !seenV[x.v]) { seenV[x.v] = 1; found.push(x.f); if (x.r) refl++; } });
+  var inf = [], re2 = new RegExp(' (?:jo|tu|ell|ella|nosaltres|vosaltres|ells|elles|sempre|normalment|sovint|després|primer|finalment|mai) (' + INFS + ')(?= )', 'g'), mm;
+  while ((mm = re2.exec(t))) inf.push(mm[0].trim());
+  var items = [
+    {k:'Hores', need:4, have:nTimes, tip:'a les set, a un quart de vuit, a la una…'},
+    {k:'Moment del dia', need:2, have:nParts, tip:'del matí, del migdia, de la tarda, del vespre, de la nit'},
+    {k:'Freqüència', need:2, have:nFq, tip:'sempre, normalment, a vegades, mai…'},
+    {k:'Verbs conjugats', need:6, have:found.length, tip:'em llevo, dino, faig, sopo…'},
+    {k:'Un verb reflexiu', need:1, have:refl, tip:'em desperto, em dutxo, me\'n vaig…'},
+    {k:'Connectors', need:2, have:nCn, tip:'primer, després, més tard, finalment'}
+  ];
+  items.forEach(function(x){ x.ok = x.have >= x.need; });
+  return {items:items, all:items.every(function(x){ return x.ok; }), words:words, found:found, inf:inf};
+}
+function rubricHTML(txt){
+  var r = rubric(txt);
+  if (r.all && (DB.done['rutina:taller'] || 0) < 1) { DB.done['rutina:taller'] = 1; save(); }
+  return '<ul class="rub">' + r.items.map(function(x){
+    return '<li class="' + (x.ok ? 'ok' : '') + '"><span class="rk">' + (x.ok ? svg(I.check, '') : '') + '</span><div><b>' + x.k + '</b><small>' + (x.ok ? 'Fet' : x.tip) + '</small></div><em>' + Math.min(x.have, 99) + '/' + x.need + '</em></li>';
+  }).join('') + '</ul>' +
+    '<p class="rub-sum">' + r.words + ' palabras' + (r.all ? ' · <b>Rúbrica completa</b>: ya tienes todos los ingredientes.' : '') + '</p>' +
+    (r.found.length ? '<p class="rub-f">Verbos que reconozco: ' + r.found.slice(0, 14).map(function(f){ return '<span>' + esc(f) + '</span>'; }).join('') + '</p>' : '') +
+    (r.inf.length ? '<p class="rub-w">Ojo, parece un infinitivo sin conjugar: ' + r.inf.map(function(x){ return '«' + esc(x) + '»'; }).join(', ') + '. Conjuga el verbo (jo dino, nosaltres dinem…).</p>' : '') +
+    '<p class="rub-n">Esto no corrige la gramática: solo comprueba que no se te olvida ningún ingrediente. Enséñasela a tu profesora.</p>';
+}
+var ALLF = [], INFS = '';
+(function(){
+  var infs = [];
+  RUTD.verbs.forEach(function(v){ v.f.forEach(function(f){ ALLF.push({f:norm(f), v:v.id, r:v.refl}); }); infs.push(norm(v.ca).split(' ')[0].replace(/ /g, '')); });
+  VERBS.forEach(function(v){ v.f.forEach(function(f){ ALLF.push({f:norm(f), v:v.id, r:/^(em|et|es|ens|us) /.test(f)}); }); });
+  INFS = infs.filter(function(x, i){ return infs.indexOf(x) === i && x.length > 3; }).join('|');
+})();
+var RPROMPTS = [
+  ['Un dia de feina', 'Describe un día normal de trabajo o de estudio, desde que te levantas hasta que te acuestas.'],
+  ['Un cap de setmana', '¿Cómo es tu sábado o domingo? Puedes compararlo con los días de diario.'],
+  ['El dia ideal', 'Tu día perfecto: a qué hora te levantas, qué haces, con quién…']
+];
+function viewRutina(){
+  var sts = RUTD.stations, txt = DB.rut || '', pr = RPROMPTS[RT.pr];
+  var hero = '<section class="rhero"><p class="rk">LÍNIA 24 H</p><h2>El teu dia, estació per estació</h2><p class="rs">Elige la persona y todo el día se vuelve a conjugar. Toca una estación para ver las seis formas del verbo.</p>' +
+    '<div class="rchips" role="group" aria-label="Persona">' + PRON.map(function(pr2, i){ return '<button class="fchip' + (RT.p === i ? ' on' : '') + '" data-act="rp" data-p="' + i + '" aria-pressed="' + (RT.p === i) + '">' + pr2[0] + '</button>'; }).join('') + '</div>' +
+    '<div class="rtools"><button class="fchip' + (RT.conn ? ' on' : '') + '" data-act="rconn" aria-pressed="' + RT.conn + '">Amb connectors</button>' + (CA ? '<button class="btn amber sm" data-act="say" data-s="' + esc(dayText()) + '">' + svg(I.speaker) + 'Escoltar el dia</button>' : '') +
+    '<button class="btn ghost sm lt" data-act="rgo">Ves al taller ↓</button></div></section>';
+  var tl = '<ol class="tl">' + sts.map(stationRow).join('') + '</ol>';
+  var recipe = '<div class="card recipe"><p class="rc-k">LA RECEPTA DE LA FRASE</p><div class="rc-f"><span class="w-cn">Després,</span><i>+</i><span class="w-fq">normalment</span><i>+</i><span class="w-v">agafo</span><i>+</i><span class="w-c">el metro</span><i>+</i><span class="w-t">a les vuit i cinc del matí</span></div>' +
+    '<p class="rc-l"><span class="w-cn">connector</span> <span class="w-fq">freqüència</span> <span class="w-v">verb conjugat</span> <span class="w-c">què</span> <span class="w-t">hora + moment</span></p><p class="rc-n">Si el verb és reflexiu, el pronom va davant: <b>em</b> llevo, <b>et</b> lleves, <b>es</b> lleva… Amb «mai», la frase es nega: <b>No</b> bereno <b>mai</b>.</p></div>';
+  var fqSel = FQ[RT.fq], ex = stParts({v:'llevar', c:'', t:[7, 0], fq:RT.fq}, 0);
+  var meter = '<div class="card fm"><ul class="fm-l">' + RUTD.freq.map(function(f){ var on = RT.fq === f[0];
+    return '<li><button class="fm-r' + (on ? ' on' : '') + '" data-act="rfq" data-k="' + f[0] + '"><b>' + esc(f[1]) + '</b><span class="fm-bar"><i style="width:' + Math.max(f[3], 3) + '%"></i></span><small>' + esc(f[2]) + '</small></button></li>'; }).join('') + '</ul>' +
+    '<p class="fm-ex">' + partsHTML(ex) + (CA ? spk(partsText(ex)) : '') + '</p><p class="fm-note">En tus apuntes: <b>estranyament</b> = casi nunca. Es más habitual decir <b>gairebé mai</b> o <b>rarament</b>; confírmalo con tu profesora.</p></div>';
+  var conns = '<div class="card cn"><div class="cn-g"><b>Seqüència</b><p class="cn-c"><span>Primer</span><span>Després</span><span>Més tard</span><span>A continuació</span><span>Finalment</span></p></div>' +
+    '<div class="cn-g"><b>Abans i després</b><p>«<i>Abans de dinar</i>, compro el pa.» · «<i>Després de sopar</i>, miro una sèrie.»</p><small>Abans de / Després de + infinitivo.</small></div>' +
+    '<div class="cn-g"><b>Quan?</b><p class="cn-c"><span>cada dia</span><span>cada matí</span><span>cada nit</span><span>els caps de setmana</span><span>de dilluns a divendres</span><span>dos cops per setmana</span><span>un cop al mes</span></p><small>cop = vez · cap de setmana = fin de semana</small></div>' +
+    '<div class="cn-g"><b>Preguntes de la prova</b><p>«<i>A quina hora et lleves?</i>» · «<i>Amb quina freqüència fas exercici?</i>» · «<i>Quan dines?</i>»</p></div></div>';
+  var refl = '<div class="card refl"><b>Verbs reflexius: el pronom va davant</b><div class="st-forms">' + RV.despertar.f.map(function(f, k){ return '<span><small>' + PRON[k][0] + '</small>' + esc(f) + '</span>'; }).join('') + '</div>' +
+    '<p>Delante de vocal: <i>em → m\'</i>, <i>et → t\'</i>, <i>es → s\'</i> (<i>m\'afaito, t\'adorms, s\'adorm</i>). «Ens» y «us» no se apostrofan: <i>ens adormim, us adormiu</i>.</p>' +
+    '<p><b>anar-se\'n</b> (irse): ' + RV.anarse.f.map(esc).join(' · ') + '.</p></div>';
+  var meals = '<div class="meals"><div><span>☕</span><b>esmorzar</b><small>desayunar · del matí</small></div><div><span>🍽️</span><b>dinar</b><small>comer · del migdia</small></div><div><span>🍎</span><b>berenar</b><small>merendar · de la tarda</small></div><div><span>🍝</span><b>sopar</b><small>cenar · del vespre</small></div></div>' +
+    '<p class="lead" style="margin-top:8px">El nombre es igual que el verbo: <i>el dinar, el sopar</i>. Del migdia sale la <b>migdiada</b> (la siesta): «Maria fa la migdiada».</p>';
+  var taller = '<section class="card taller" id="taller"><p class="rc-k">LA PROVA FINAL</p><h2>Descriu el teu dia</h2><p class="lead">La prueba final es una rutina: cuenta qué haces, a qué hora y con qué frecuencia, con los verbos conjugados. Escribe aquí y la rúbrica te dice qué ingrediente falta.</p>' +
+    '<div class="rchips" role="group" aria-label="Tema">' + RPROMPTS.map(function(x, i){ return '<button class="fchip' + (RT.pr === i ? ' on' : '') + '" data-act="rpr" data-i="' + i + '" aria-pressed="' + (RT.pr === i) + '">' + x[0] + '</button>'; }).join('') + '</div>' +
+    '<p class="t-hint">' + esc(pr[1]) + '</p>' +
+    '<textarea class="input" id="rut" lang="ca" spellcheck="false" aria-label="La meva rutina" placeholder="Els dies de feina em llevo a les set del matí. Després…">' + esc(txt) + '</textarea>' + keysHTML() +
+    '<div class="fb-row" style="margin:10px 0">' + (CA ? '<button class="btn ghost sm" data-act="rsayt">' + svg(I.speaker) + 'Escoltar</button>' : '') + '<button class="btn ghost sm" data-act="rclear">Esborrar</button></div>' +
+    '<div id="rub">' + rubricHTML(txt) + '</div>' +
+    '<details class="vocab card" style="margin-top:14px"><summary>Veure un model<span aria-hidden="true">▾</span></summary><p class="model" style="margin:10px 0">' + esc(RUTD.model) + '</p><div class="fb-row">' + spk(RUTD.model) + '</div></details></section>';
+  return '<div class="pagehead"><h1>Rutina</h1></div><p class="lead">Aprende a contar tu día de principio a fin: horas, frecuencia y verbos. Es justo lo que te piden en la prueba final.</p>' + hero + tl +
+    '<h2 class="sec">La recepta</h2>' + recipe + '<h2 class="sec">Freqüència-metre</h2>' + meter + '<h2 class="sec">Connectors</h2>' + conns +
+    '<h2 class="sec">Verbs de la rutina</h2>' + refl + '<h2 class="sec">Els àpats</h2>' + meals +
+    '<h2 class="sec">Practica</h2>' + pracModes('rutina') + '<h2 class="sec">Taller</h2>' + taller;
+}
+
 /* ---------- Render y eventos ---------- */
 function render(){
   var app = document.getElementById('app');
@@ -667,7 +1036,7 @@ function render(){
   if (splash) { app.innerHTML = splashView(); var nm = document.getElementById('nm'); if (nm && !(/Mobi|Android/i.test(navigator.userAgent))) { try { nm.focus({preventScroll:true}); nm.setSelectionRange(nm.value.length, nm.value.length); } catch(e) {} } return; }
   if (S) { app.innerHTML = sessionView(); }
   else {
-    var inner = view === 'topic' ? viewTopic() : view === 'verbs' ? viewVerbs() : view === 'oral' ? viewOral() : view === 'examen' ? viewExam() : view === 'errors' ? viewErrors() : view === 'pla' ? viewPla() : viewMapa();
+    var inner = view === 'topic' ? viewTopic() : view === 'verbs' ? viewVerbs() : view === 'hores' ? viewHores() : view === 'rutina' ? viewRutina() : view === 'oral' ? viewOral() : view === 'examen' ? viewExam() : view === 'errors' ? viewErrors() : view === 'pla' ? viewPla() : viewMapa();
     app.innerHTML = shell(inner);
   }
   var ti = document.getElementById('ti') || document.getElementById('tb0'); if (ti && S && !S.answered) { try { ti.focus({preventScroll:true}); } catch(e) {} }
@@ -678,7 +1047,18 @@ document.addEventListener('click', function(e){
   var a = el.dataset.act;
   if (a === 'oraldone' || a === 'plan') return;
   if (a === 'nav') { go(el.dataset.h); }
-  else if (a === 'topic') { go('t-' + el.dataset.t); }
+  else if (a === 'topic') { go(PR[el.dataset.t] ? el.dataset.t : 't-' + el.dataset.t); }
+  else if (a === 'hz-step') { HZ.t = (HZ.t + (+el.dataset.d) + 1440) % 1440; hzUpdate(); }
+  else if (a === 'hz-now') { var dn = new Date(); HZ.t = (Math.round((dn.getHours() * 60 + dn.getMinutes()) / 5) * 5) % 1440; hzUpdate(); }
+  else if (a === 'hz-set') { HZ.t = +el.dataset.t; hzUpdate(); if (el.dataset.up) { var sk = document.getElementById('hz-sky'); if (sk) window.scrollTo(0, Math.max(0, sk.getBoundingClientRect().top + window.pageYOffset - 70)); } }
+  else if (a === 'rp') { RT.p = +el.dataset.p; render(); }
+  else if (a === 'rconn') { RT.conn = !RT.conn; render(); }
+  else if (a === 'rst') { var ri = +el.dataset.i; RT.open = RT.open === ri ? null : ri; render(); }
+  else if (a === 'rfq') { RT.fq = el.dataset.k; render(); }
+  else if (a === 'rpr') { RT.pr = +el.dataset.i; render(); var tx = document.getElementById('rut'); if (tx) { try { tx.focus({preventScroll:true}); } catch(e) {} } }
+  else if (a === 'rgo') { var tl = document.getElementById('taller'); if (tl) window.scrollTo(0, Math.max(0, tl.getBoundingClientRect().top + window.pageYOffset - 70)); }
+  else if (a === 'rsayt') { var rt = document.getElementById('rut'); if (rt) say(rt.value); }
+  else if (a === 'rclear') { DB.rut = ''; save(); render(); }
   else if (a === 'start') { startMode(el.dataset.t, el.dataset.m); }
   else if (a === 'startexam') { startList('exam', buildExam()); }
   else if (a === 'starterrors') {
@@ -707,7 +1087,7 @@ document.addEventListener('click', function(e){
   else if (a === 'ins') {
     var inp = lastIn && document.body.contains(lastIn) ? lastIn : document.getElementById('ti'); if (!inp) return;
     var c = el.dataset.c, s = inp.selectionStart == null ? inp.value.length : inp.selectionStart, en = inp.selectionEnd == null ? s : inp.selectionEnd;
-    inp.value = inp.value.slice(0, s) + c + inp.value.slice(en); inp.focus(); inp.setSelectionRange(s + c.length, s + c.length);
+    inp.value = inp.value.slice(0, s) + c + inp.value.slice(en); inp.focus(); inp.setSelectionRange(s + c.length, s + c.length); inp.dispatchEvent(new Event('input', {bubbles:true}));
   }
   else if (a === 'sayPres') { var ta = document.getElementById('pres'); if (ta) say(ta.value); }
   else if (a === 'resetPres') { DB.pres = null; save(); render(); }
@@ -717,7 +1097,7 @@ document.addEventListener('change', function(e){
   if (el.dataset.act === 'oraldone') { DB.oral[el.dataset.i] = el.checked; save(); }
   if (el.dataset.act === 'plan') { DB.plan[el.dataset.d] = el.checked; save(); var day = el.closest('.day'); if (day) day.classList.toggle('done', el.checked); }
 });
-document.addEventListener('input', function(e){ if (e.target && e.target.id === 'nm') { var gg = document.getElementById('spg'), nv = cleanName(e.target.value); if (gg) gg.hidden = !!nv && isVowel(nv); if (!SP.touched && nv) { SP.g = guessG(nv); if (gg) gg.classList.remove('need'); var bs = gg ? gg.querySelectorAll('.fchip') : []; for (var bi = 0; bi < bs.length; bi++) { var on = !!SP.g && bs[bi].dataset.g === SP.g; bs[bi].classList.toggle('on', on); bs[bi].setAttribute('aria-pressed', on); } } } if (e.target && e.target.id === 'pres') { DB.pres = e.target.value; save(); } });
+document.addEventListener('input', function(e){ if (e.target && e.target.id === 'nm') { var gg = document.getElementById('spg'), nv = cleanName(e.target.value); if (gg) gg.hidden = !!nv && isVowel(nv); if (!SP.touched && nv) { SP.g = guessG(nv); if (gg) gg.classList.remove('need'); var bs = gg ? gg.querySelectorAll('.fchip') : []; for (var bi = 0; bi < bs.length; bi++) { var on = !!SP.g && bs[bi].dataset.g === SP.g; bs[bi].classList.toggle('on', on); bs[bi].setAttribute('aria-pressed', on); } } } if (e.target && e.target.id === 'pres') { DB.pres = e.target.value; save(); } if (e.target && e.target.id === 'hz') { HZ.t = +e.target.value; hzUpdate(); } if (e.target && e.target.id === 'rut') { DB.rut = e.target.value; save(); var rb = document.getElementById('rub'); if (rb) rb.innerHTML = rubricHTML(e.target.value); } });
 var lastIn = null;
 document.addEventListener('focusin', function(e){ if (e.target && e.target.classList && e.target.classList.contains('input')) lastIn = e.target; });
 document.addEventListener('submit', function(e){ var f = e.target.dataset && e.target.dataset.form; if (f === 'name') { e.preventDefault(); var nmi = document.getElementById('nm'), rs = saveName(nmi ? nmi.value : ''); if (rs === 'name' && nmi) { nmi.classList.add('shake'); nmi.focus(); setTimeout(function(){ nmi.classList.remove('shake'); }, 400); } else if (rs === 'g') { var sg = document.getElementById('spg'); if (sg) { sg.classList.add('need'); sg.scrollIntoView({block:'nearest'}); } } } else if (f === 'type') { e.preventDefault(); submitType(); } else if (f === 'table') { e.preventDefault(); submitTable(); } });

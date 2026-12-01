@@ -1,0 +1,120 @@
+/* Datos de las secciones «Hores» y «Rutina».
+   Formas verbales: jo, tu, ell/ella, nosaltres, vosaltres, ells/elles (presente de indicativo). */
+window.RUT = {
+  /* verbos de la rutina: id, català, castellano, formas, ¿reflexivo? */
+  verbs: [
+    ['despertar','despertar-se','despertarse',['em desperto','et despertes','es desperta','ens despertem','us desperteu','es desperten'],1],
+    ['llevar','llevar-se','levantarse',['em llevo','et lleves','es lleva','ens llevem','us lleveu','es lleven'],1],
+    ['dutxar','dutxar-se','ducharse',['em dutxo','et dutxes','es dutxa','ens dutxem','us dutxeu','es dutxen'],1],
+    ['vestir','vestir-se','vestirse',['em vesteixo','et vesteixes','es vesteix','ens vestim','us vestiu','es vesteixen'],1],
+    ['rentar','rentar-se les dents','lavarse los dientes',['em rento les dents','et rentes les dents','es renta les dents','ens rentem les dents','us renteu les dents','es renten les dents'],1],
+    ['esmorzar','esmorzar','desayunar',['esmorzo','esmorzes','esmorza','esmorzem','esmorzeu','esmorzen'],0],
+    ['agafar','agafar','coger / tomar',['agafo','agafes','agafa','agafem','agafeu','agafen'],0],
+    ['comencar','començar','empezar',['començo','comences','comença','comencem','comenceu','comencen'],0],
+    ['treballar','treballar','trabajar',['treballo','treballes','treballa','treballem','treballeu','treballen'],0],
+    ['dinar','dinar','comer (al mediodía)',['dino','dines','dina','dinem','dineu','dinen'],0],
+    ['fer','fer','hacer',['faig','fas','fa','fem','feu','fan'],0],
+    ['anarse','anar-se\'n','irse',['me\'n vaig','te\'n vas','se\'n va','ens n\'anem','us n\'aneu','se\'n van'],1],
+    ['berenar','berenar','merendar',['bereno','berenes','berena','berenem','bereneu','berenen'],0],
+    ['tornar','tornar','volver',['torno','tornes','torna','tornem','torneu','tornen'],0],
+    ['sopar','sopar','cenar',['sopo','sopes','sopa','sopem','sopeu','sopen'],0],
+    ['mirar','mirar','mirar / ver',['miro','mires','mira','mirem','mireu','miren'],0],
+    ['llegir','llegir','leer',['llegeixo','llegeixes','llegeix','llegim','llegiu','llegeixen'],0],
+    ['ficar','ficar-se','meterse',['em fico','et fiques','es fica','ens fiquem','us fiqueu','es fiquen'],1],
+    ['adormir','adormir-se','dormirse',['m\'adormo','t\'adorms','s\'adorm','ens adormim','us adormiu','s\'adormen'],1],
+    ['dormir','dormir','dormir',['dormo','dorms','dorm','dormim','dormiu','dormen'],0]
+  ],
+  /* estaciones del día modelo: verbo, complemento, hora [h,m] (null = «mai»), frecuencia, emoji, frase en castellano (jo) */
+  stations: [
+    {v:'despertar', c:'', t:[6,45], fq:'sempre', ic:'⏰', es:'Siempre me despierto a las siete menos cuarto de la mañana.'},
+    {v:'llevar', c:'', t:[7,0], fq:'sempre', ic:'🛏️', es:'Siempre me levanto a las siete de la mañana.'},
+    {v:'dutxar', c:'', t:[7,15], fq:'normalment', ic:'🚿', es:'Normalmente me ducho a las siete y cuarto de la mañana.'},
+    {v:'vestir', c:'', t:[7,25], fq:'sempre', ic:'👔', es:'Siempre me visto a las siete y veinticinco de la mañana.'},
+    {v:'esmorzar', c:'a casa', t:[7,40], fq:'sovint', ic:'☕', es:'A menudo desayuno en casa a las ocho menos veinte de la mañana.'},
+    {v:'agafar', c:'el metro', t:[8,5], fq:'normalment', ic:'🚇', es:'Normalmente cojo el metro a las ocho y cinco de la mañana.'},
+    {v:'comencar', c:'a treballar', t:[9,0], fq:'sempre', ic:'💼', es:'Siempre empiezo a trabajar a las nueve de la mañana.'},
+    {v:'treballar', c:'els caps de setmana', t:null, fq:'mai', ic:'🚫', es:'No trabajo nunca los fines de semana.'},
+    {v:'dinar', c:'amb els companys', t:[14,0], fq:'normalment', ic:'🍽️', es:'Normalmente como con los compañeros a las dos del mediodía.'},
+    {v:'fer', c:'la migdiada', t:[14,50], fq:'a vegades', ic:'😴', es:'A veces hago la siesta a las tres menos diez del mediodía.'},
+    {v:'anarse', c:'de la feina', t:[17,0], fq:'sempre', ic:'👋', es:'Siempre me voy del trabajo a las cinco de la tarde.'},
+    {v:'berenar', c:'fruita', t:[17,30], fq:'de tant en tant', ic:'🍎', es:'De vez en cuando meriendo fruta a las cinco y media de la tarde.'},
+    {v:'tornar', c:'a casa', t:[18,20], fq:'normalment', ic:'🏠', es:'Normalmente vuelvo a casa a las seis y veinte de la tarde.'},
+    {v:'fer', c:'exercici', t:[19,30], fq:'de tant en tant', ic:'🏋️', es:'De vez en cuando hago ejercicio a las siete y media de la tarde.'},
+    {v:'sopar', c:'a casa', t:[21,0], fq:'sempre', ic:'🍝', es:'Siempre ceno en casa a las nueve de la noche.'},
+    {v:'mirar', c:'una sèrie', t:[22,15], fq:'a vegades', ic:'📺', es:'A veces veo una serie a las diez y cuarto de la noche.'},
+    {v:'llegir', c:'un llibre', t:[23,15], fq:'gairebé mai', ic:'📖', es:'Casi nunca leo un libro a las once y cuarto de la noche.'},
+    {v:'ficar', c:'al llit', t:[23,30], fq:'sempre', ic:'🌙', es:'Siempre me meto en la cama a las once y media de la noche.'},
+    {v:'dormir', c:'profundament', t:[3,0], fq:'sempre', ic:'💤', es:'Siempre duermo profundamente a las tres de la madrugada.'}
+  ],
+  /* escala de frecuencia: clave, català, castellano, % */
+  freq: [
+    ['sempre','sempre','siempre',100],
+    ['normalment','normalment','normalmente',80],
+    ['sovint','sovint','a menudo',65],
+    ['a vegades','a vegades','a veces',40],
+    ['de tant en tant','de tant en tant','de vez en cuando',25],
+    ['gairebé mai','gairebé mai','casi nunca',8],
+    ['mai','mai','nunca',0]
+  ],
+  /* frases extra para ordenar [català, castellano] */
+  sents: [
+    ['Els caps de setmana ens llevem tard.','Los fines de semana nos levantamos tarde.'],
+    ['La Marta sempre esmorza a les vuit del matí.','Marta siempre desayuna a las ocho de la mañana.'],
+    ['Normalment dinem a dos quarts de tres del migdia.','Normalmente comemos a las dos y media del mediodía.'],
+    ['Els meus amics no sopen mai a les set de la tarda.','Mis amigos nunca cenan a las siete de la tarde.'],
+    ['De tant en tant faig la migdiada.','De vez en cuando hago la siesta.'],
+    ['Abans de dinar compro el pa.','Antes de comer compro el pan.'],
+    ['Després de sopar mirem una sèrie.','Después de cenar vemos una serie.'],
+    ['Vosaltres us dutxeu cada matí?','¿Vosotros os duchais cada mañana?'],
+    ['Sovint tornem a casa a un quart de set de la tarda.','A menudo volvemos a casa a las siete menos cuarto de la tarde.'],
+    ['Amb quina freqüència dorms menys de cinc hores?','¿Con qué frecuencia duermes menos de cinco horas?']
+  ],
+  /* ejercicios de frecuencia: [enunciado, subtítulo, correcta, incorrectas, nota, ¿hueco?] */
+  fq: [
+    ['a vegades','¿Qué significa?','a veces',['siempre','nunca','a menudo'],'«A vegades» = a veces.',0],
+    ['de tant en tant','¿Qué significa?','de vez en cuando',['a menudo','nunca','todos los días'],'«De tant en tant» = de vez en cuando.',0],
+    ['mai','¿Qué significa?','nunca',['siempre','a veces','casi nunca'],'Con verbo: «No dino mai» = nunca como.',0],
+    ['sovint','¿Qué significa?','a menudo',['a veces','casi nunca','de vez en cuando'],'«Sovint» = a menudo (también «a sovint»).',0],
+    ['gairebé mai','¿Qué significa?','casi nunca',['nunca','a veces','siempre'],'Gairebé = casi.',0],
+    ['normalment','¿Qué significa?','normalmente',['nunca','a veces','de vez en cuando'],'',0],
+    ['cada matí','¿Qué significa?','cada mañana',['cada tarde','cada noche','cada día'],'Matí = mañana.',0],
+    ['els caps de setmana','¿Qué significa?','los fines de semana',['los días de diario','las semanas','los lunes'],'Cap de setmana = fin de semana.',0],
+    ['nunca','¿Cómo se dice en catalán?','mai',['sempre','sovint','a vegades'],'',0],
+    ['a veces','¿Cómo se dice en catalán?','a vegades',['sempre','mai','sovint'],'',0],
+    ['a menudo','¿Cómo se dice en catalán?','sovint',['a vegades','mai','de tant en tant'],'',0],
+    ['de vez en cuando','¿Cómo se dice en catalán?','de tant en tant',['a vegades','sovint','normalment'],'',0],
+    ['___ em llevo a les set: cada dia, sense excepció.','Elige el adverbio','Sempre',['Mai','A vegades','Gairebé mai'],'',1],
+    ['No dino ___ a casa: sempre dino a la feina.','Elige el adverbio','mai',['sempre','sovint','normalment'],'Con «no» se usa «mai»: no … mai.',1],
+    ['Faig exercici ___: una vegada cada dues o tres setmanes.','Elige el adverbio','de tant en tant',['sempre','normalment','cada dia'],'',1],
+    ['___ dormo menys de cinc hores: gairebé cada nit dormo set o vuit.','Elige el adverbio','Gairebé mai',['Sempre','Normalment','Sovint'],'',1],
+    ['No treballo ___ els caps de setmana.','Elige el adverbio','mai',['sempre','cada','també'],'No … mai.',1],
+    ['___ faig la migdiada, però no cada dia.','Elige el adverbio','A vegades',['Sempre','Mai','Normalment'],'',1],
+    ['¿Cómo se dice «Nunca me levanto tarde»?','Elige la frase correcta','No em llevo mai tard.',['Em llevo mai tard.','No em llevo sempre tard.','Mai em no llevo tard.'],'Estructura: no + verbo + mai.',0],
+    ['Amb quina freqüència fas exercici?','Elige la respuesta lógica','De tant en tant.',['A les vuit.','A casa.','Amb la Marta.'],'«Amb quina freqüència…?» se contesta con un adverbio de frecuencia.',0],
+    ['A quina hora et lleves?','Elige la respuesta lógica','A les set del matí.',['Sempre.','De tant en tant.','A casa.'],'«A quina hora…?» se contesta con una hora.',0],
+    ['Quan dines?','Elige la respuesta lógica','Al migdia.',['A les set.','Mai.','Amb la família.'],'',0]
+  ],
+  /* huecos de la sección Hores: [enunciado con ___, correcta, incorrectas, nota] */
+  hcloze: [
+    ['Dino ___ les dues del migdia.','a',['de','en','amb'],'Hora exacta: a les + hora.'],
+    ['(4:10) Són les quatre ___ deu.','i',['de','a','menys'],'Hasta la mitad de la hora: i + minutos.'],
+    ['(4:55) Són les cinc ___ cinc.','menys',['i','de','a'],'Pasada la mitad: la hora siguiente menys los minutos que faltan.'],
+    ['(3:15) És un quart ___ quatre.','de',['a','i','en'],'Los quarts miran hacia la hora siguiente: un quart de quatre.'],
+    ['(12:15) És un quart ___ una.','d\'',['de','a','i'],'de + una = d\'una.'],
+    ['(10:30) Són dos quarts ___ onze.','d\'',['de','a','i'],'de + onze = d\'onze.'],
+    ['(1:00) ___ la una.','És',['Són','Hi ha','Té'],'Singular: És la una.'],
+    ['(2:00) ___ les dues.','Són',['És','Hi ha','Té'],'Plural: Són les dues.'],
+    ['Em llevo ___ les set del matí.','a',['de','en','per'],''],
+    ['Dino ___ les dues, més o menys.','cap a',['fins a','de','en'],'«Cap a les dues» = hacia las dos.'],
+    ['Treballo ___ les sis de la tarda (hasta).','fins a',['cap a','de','per'],'«Fins a» = hasta.'],
+    ['(18:00) Són les sis ___ tarda.','de la',['del','a la','en'],'Tarda es femenino: de la tarda.'],
+    ['(9:00) Són les nou ___ matí.','del',['de la','de','al'],'Matí es masculino: del matí.'],
+    ['(22:30) Són dos quarts d\'onze ___ nit.','de la',['del','de','a la'],'De la nit.'],
+    ['(21:00) Són les nou ___ vespre.','del',['de la','de','al'],'Del vespre.'],
+    ['(13:00) És la una ___ migdia.','del',['de la','de','al'],'Del migdia.'],
+    ['(03:00) Són les tres de la ___.','matinada',['matí','tarda','nit'],'Las primeras horas, de 0 a 6: la matinada.'],
+    ['(7:35) Són les vuit ___ vint-i-cinc.','menys',['i','de','a'],'7:35 = las ocho menos veinticinco.'],
+    ['De les nou ___ les dues.','a',['fins','de','cap'],'De les nou a les dues = de nueve a dos.']
+  ],
+  model: 'Els dies de feina em desperto a tres quarts de set del matí, però normalment em llevo a les set. Primer em dutxo i em vesteixo, i després esmorzo a casa: sovint prenc un cafè amb llet i unes torrades. A les vuit i cinc agafo el metro i començo a treballar a les nou del matí. Normalment dino amb els companys a les dues del migdia i a vegades faig la migdiada. A les sis de la tarda me\'n vaig de la feina i torno a casa. De tant en tant faig exercici a dos quarts de vuit de la tarda. Sempre sopo a les nou del vespre i després miro una sèrie. Finalment, a les onze de la nit me\'n vaig al llit i dormo profundament. Els caps de setmana no treballo mai.'
+};

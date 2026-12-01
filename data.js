@@ -417,6 +417,9 @@ window.ORAL = [
   ["On vius?","¿Dónde vives?","Visc al carrer de Balmes, número trenta-dos, segon, porta primera."],
   ["Com és el teu pis?","¿Cómo es tu piso?","El meu pis és molt lluminós. Té quatre habitacions i dos lavabos. Hi ha una cuina àmplia, un menjador gran i dues terrasses. Hi ha també pàrquing i ascensor."],
   ["Amb qui vius?","¿Con quién vives?","Visc amb la meva família."],
+  ["Quina hora és?","¿Qué hora es?","Són les tres i deu de la tarda. / Són dos quarts de nou del matí."],
+  ["A quina hora et lleves?","¿A qué hora te levantas?","Em llevo a les set del matí. / Normalment em llevo a un quart de vuit."],
+  ["Descriu el teu dia","Rutina: hores + freqüència + verbs","Els dies de feina em llevo a les set del matí. Després em dutxo i esmorzo a casa. Normalment dino a les dues del migdia i a vegades faig la migdiada. A la tarda torno a casa i, de tant en tant, faig exercici. Sempre sopo a les nou del vespre i a les onze de la nit me'n vaig al llit. Els caps de setmana no treballo mai."],
   ["Com és la teva mare?","¿Cómo es tu madre?","És de mida mitjana. Té els cabells vermells i porta ulleres sempre. És divertida, simpàtica i sociable. Sembla tranquil·la, però en realitat és molt treballadora."],
   ["Quin dia és avui?","¿Qué día es hoy?","Avui és dissabte. (Cambia el día: dilluns, dimarts, dimecres…)"],
   ["Quan és el teu aniversari?","¿Cuándo es tu cumpleaños?","El meu aniversari és el tres d'abril. (Cambia la fecha: el quinze de gener, el dotze d'octubre…)"],
@@ -432,13 +435,13 @@ window.PLAN = [
   {t:"La casa", i:[["Línia 4","t-casa"]]},
   {t:"La família", i:[["Línia 5","t-familia"],["Errors","errors"]]},
   {t:"Com és?", i:[["Línia 6","t-comes"]]},
-  {t:"Dia lleuger: parlar", i:[["Oral","oral"],["Errors","errors"]]},
+  {t:"Dia lleuger: parlar", i:[["Hores","hores"],["Oral","oral"],["Errors","errors"]]},
   {t:"El calendari", i:[["Línia 7","t-calendari"]]},
-  {t:"Freqüència", i:[["Línia 8","t-frequencia"]]},
+  {t:"Freqüència", i:[["Línia 8","t-frequencia"],["Rutina","rutina"]]},
   {t:"La roba", i:[["Línia 9","t-roba"]]},
   {t:"Gramàtica", i:[["Línia 10","t-gramatica"]]},
   {t:"Sons i lletres", i:[["Línia 11","t-sons"],["Errors","errors"]]},
   {t:"Primer simulacre", i:[["Examen","examen"],["Errors","errors"]]},
   {t:"Reforç de punts febles", i:[["Mapa","mapa"],["Oral","oral"]]},
-  {t:"Segon simulacre i descans", i:[["Examen","examen"],["Oral","oral"]]}
+  {t:"Segon simulacre i descans", i:[["Examen","examen"],["Taller de rutina","rutina"],["Oral","oral"]]}
 ];
