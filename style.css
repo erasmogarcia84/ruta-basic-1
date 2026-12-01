@@ -40,6 +40,7 @@ p{margin:0}
 .brand-name{font-family:var(--display);font-weight:900;font-size:27px;letter-spacing:.04em;text-transform:uppercase;line-height:1}
 .brand-dots{display:flex;gap:3px}
 .brand-dots i{width:9px;height:9px;border-radius:50%;display:block}
+.who{font-family:var(--display);font-weight:800;font-size:20px;letter-spacing:.04em;text-transform:uppercase;line-height:1;color:var(--muted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:42%}
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;background:var(--surface);border-top:1px solid var(--rule);padding-bottom:env(safe-area-inset-bottom)}
 .tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 4px 8px;border:0;background:none;color:var(--muted);font-family:var(--display);font-weight:700;font-size:14px;letter-spacing:.07em;text-transform:uppercase;position:relative;min-height:58px}
 .tab svg{width:23px;height:23px}
@@ -361,8 +362,6 @@ body.is-splash{background:#070b11;padding-bottom:0}
 .sp-credit{text-align:center;color:#8f9cb3;font-size:14px;padding:10px 24px calc(24px + env(safe-area-inset-bottom));max-width:52ch;margin:0 auto}
 .sp-credit small{display:block;margin-top:4px;color:#6f7d96;font-size:12.5px;font-style:italic}
 .foot .sp-link{display:inline;margin:0;padding:0;color:var(--muted);font-size:inherit}
-.hello{margin:16px 0 -6px;font-family:var(--display);font-weight:800;font-size:24px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
-.hello b{color:var(--ink)}
 @media (prefers-reduced-motion:reduce){.sp-marquee div,.logo,.sp-train{animation:none!important}.sp-train{left:50%}}
 .sp-g.need{animation:shake .35s;color:#ffb627}
 .sp-g.need .fchip{border-color:#ffb627}

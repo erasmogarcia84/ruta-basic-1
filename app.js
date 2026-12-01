@@ -268,7 +268,7 @@ function tabs(){
 function shell(inner){
   return '<header class="top"><div class="wrap"><button class="brand" data-act="nav" data-h="mapa" aria-label="Ruta Bàsic 1, inicio"><span class="brand-dots">' +
     TOPICS.slice(0, 5).map(function(t){ return '<i style="background:' + t.color + '"></i>'; }).join('') +
-    '</span><span class="brand-name">Ruta Bàsic 1</span></button></div></header><main class="wrap">' + inner + '</main>' + tabs();
+    '</span><span class="brand-name">Ruta Bàsic 1</span></button><span class="who">' + esc(NOM) + '</span></div></header><main class="wrap">' + inner + '</main>' + tabs();
 }
 function lineCard(t){
   var modes = t.modes || MODES, lit = modes.map(function(m){ return isLit(t.id, m.k); }), n = lit.filter(Boolean).length, hi = lit.lastIndexOf(true);
@@ -282,7 +282,7 @@ function lineCard(t){
 }
 function viewMapa(){
   var nx = nextStop(), best = DB.exam.best;
-  return '<p class="hello">Hola, <b>' + esc(NOM) + '</b></p><section class="board" aria-label="Pròxima parada"><p class="board-k"><span class="blink"></span>PRÒXIMA PARADA</p><p class="board-v">' + esc(nx.title) + '</p><p class="board-s">' + esc(nx.sub) + '</p>' +
+  return '<section class="board" aria-label="Pròxima parada"><p class="board-k"><span class="blink"></span>PRÒXIMA PARADA</p><p class="board-v">' + esc(nx.title) + '</p><p class="board-s">' + esc(nx.sub) + '</p>' +
     '<button class="btn amber" ' + nx.attrs + '>' + svg(I.play) + nx.cta + '</button></section>' +
     '<div class="kpis"><div class="kpi"><b>' + totalLit() + '/' + (TOPICS.length * MODES.length) + '</b><span>estacions il·luminades</span></div>' +
     '<div class="kpi"><b>' + errIds().length + '</b><span>errors per repassar</span></div>' +
